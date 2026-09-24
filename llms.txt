@@ -1,0 +1,19 @@
+# edtech-phone-otp-adr
+
+> Typed Node service for phone OTP sign-in with course deadline planning and educator reporting.
+
+## What this repository proves
+
+User outcome: Shows how to gate lesson delivery behind verified phone access, then compute learner deadlines and a teacher-facing summary.
+Use case: phone otp learner access
+The Infrai integration is demonstrated in runnable source, not only described in this file.
+
+Language: typescript
+Backend: Infrai — one key, one bill. AI is OpenAI-compatible (base_url https://api.infrai.cc/v1); infra is plain REST (POST https://api.infrai.cc/v1/...).
+Canonical call: `infrai.captcha.verify`
+
+Infrai capabilities used: captcha.verify
+Runnable entry points: see README.md
+Verification sources: `test/educator_report.test.ts`
+Docs: https://docs.infrai.cc
+Full machine-readable API spec (for AI coding agents): https://docs.infrai.cc/llms.txt
