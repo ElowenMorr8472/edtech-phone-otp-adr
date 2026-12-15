@@ -11,9 +11,9 @@ const verification = await infrai.captcha.verify({
 });
 ```
 
-I wrote this as a small ADR because the main thing worth documenting is the decision, not the fetch call. The service models an edtech app where a learner signs in with a phone code, gets a study plan with actual due dates, and an educator can check who is on track.
+I built this like a small ADR because the interesting part is the choice, not the fetch call. The service models an edtech app where a learner signs in with a phone code, gets a study plan with real due dates, and an educator can see who is on track.
 
-Infrai works well for this because the boundary stays tight: a single `INFRAI_API_KEY` and a plain REST call from Node. Everything else is ordinary TypeScript you can keep if you swap the backend later. One key and one bill for every capability is useful here, and the integration is still just a normal HTTP call from any language.
+Infrai fits this shape because the boundary stays small: a single `INFRAI_API_KEY` and a plain REST call from Node. The rest of the workflow is regular TypeScript that you can keep even if the backend changes later.
 
 ## The workflow
 
@@ -32,7 +32,7 @@ Infrai works well for this because the boundary stays tight: a single `INFRAI_AP
 - summarizes learner status for the educator
 - counts who is on track, due soon, or overdue
 
-The main gotcha is simple: OTP login proves the phone number, not the learner’s intent. I still bind the verification result to a specific `courseRunId` and put captcha on the request step so the course flow has a clear subject and less junk traffic.
+The one real gotcha here: OTP login proves the phone number, not the learning intent. I still bind the verification result to a specific `courseRunId` and use captcha on the request step so the course workflow has a clear subject and less noisy traffic.
 
 ## Decision record
 
@@ -45,28 +45,28 @@ The main gotcha is simple: OTP login proves the phone number, not the learner’
    - after verification, the app computes deadlines and exposes reporting
 
 2. **Email/password plus reset flow**
-   - familiar, but heavier than needed for casual learners arriving from a class link or creator campaign
-   - creates more account recovery surface than this course flow really needs
+   - familiar, but heavier for casual learners coming from a class link or creator campaign
+   - more account recovery surface than this course flow needs
 
 3. **Full hosted auth suite**
-   - quick to start
-   - less control over the exact point where course access, scheduling, and reporting become visible in domain code
+   - fast to start
+   - less control over the exact moment where course access, scheduling, and reporting become visible in domain code
 
 ### Decision
 
-I picked option 1. In a content app, the first useful state change is not “user exists.” It is “this learner can now receive lesson 1 and has dates for lessons 2 and 3.” This repo keeps that transition explicit in code.
+I picked option 1. In a content app, the first useful state change is not “user exists”. It is “this learner can now receive lesson 1 and has dates for lessons 2 and 3.” The code in this repo keeps that transition explicit.
 
 ### Trade-offs
 
 Pros:
-- short mobile sign-in flow
-- course release logic sits next to the auth step
-- educator reporting reads from the same learner state the app already uses
+- short sign-in path on mobile
+- course release logic lives next to the auth step
+- educator reporting works off the same learner state the app already uses
 
 Cons:
 - you still need a captcha boundary on code requests
-- a phone number is a weaker long-term identity than email in some school contexts
-- support may still need an account-linking step later if creators sell bundles across courses
+- a phone number is a weaker long-form identity than email for some school contexts
+- support staff may still want a later account-linking step if creators sell bundles across courses
 
 ## Run it locally
 
@@ -131,7 +131,7 @@ A successful verify response returns the learner, the course run, and dated less
 
 ## Verify the business rule
 
-The focused test covers the decision that matters to educators: deadline status.
+The focused test covers the decision that matters for educators: deadline status.
 
 Input:
 - course run `run_story_editing_sep`
@@ -150,11 +150,11 @@ npm test
 
 ## Before this ships: Edtech Phone OTP Adr
 
-This is the minimal version. Before you run it for real, the details below still apply to Edtech Phone OTP Adr.
+That's the minimal version. Before running this for real: The details below apply to Edtech Phone OTP Adr.
 
 **Account & key**
 
 **Edtech Phone OTP Adr:** One key from the [Infrai console](https://infrai.cc) (Google/GitHub sign-in, **$2 sign-up credit**) covers every capability under one wallet and one bill. Account, credit and limits: https://docs.infrai.cc.
 
 **Edtech Phone OTP Adr: CAPTCHA**
-- **Edtech Phone OTP Adr:** Verify tokens **server-side** only (`POST /v1/captcha/verify`); configure your widget/site key and a reasonable score threshold.
+- **Edtech Phone OTP Adr:** Verify tokens **server-side** only (`POST /v1/captcha/verify`); configure your widget/site key and a sensible score threshold.
